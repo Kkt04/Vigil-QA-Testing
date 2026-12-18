@@ -1,91 +1,121 @@
-# Aiseptor — QA Engineer Intern Take-home
+# Aiseptor — QA Engineer Intern Take-Home Assignment
 
-A small, evidence-first Python harness and submission pack for the fictional Vigil API described in the assignment PDF (spec v1.4).
+An evidence-first Python test harness and submission pack for the **Vigil Exam Client (Spec v1.4)** take-home assignment.
 
-> **Important:** This repository does not contain a sandbox key and does not claim that any sandbox test has been executed. Obtain your own key using the exact email address that received the assignment. Actual Part B results and Part C bug reports must come from your own requests.
+> **Security & Integrity Notice**
+> - This repository does **not** include a personal sandbox key or pre-filled sandbox results.
+> - Obtain your own `X-Candidate-Key` at `https://vigil-sandbox.vigil-qa-sandbox.workers.dev/signup` using the exact email address that received the assignment.
+> - **Never** commit `.env` or share your candidate key, `session_token`, or `rejoin_token` in documents, screenshots, AI prompts, or video.
 
-## Requirements
+---
 
-- Python 3.10+
+## Project Structure
+
+```text
+aiseptor-qa-submission/
+├── .env.example                    # Template for your personal sandbox key
+├── requirements.txt                # Python dependencies (requests, python-dotenv)
+├── src/
+│   ├── client.py                   # Vigil API client (sim-time tracking, headers, redaction)
+│   └── runner.py                   # Scenario runner + Markdown/JSON/CSV report generator
+├── tests/
+│   └── test_harness.py             # Offline unit tests (mocked HTTP, no key required)
+├── docs/
+│   ├── part-a-review.md            # Part A: Review of TC-01..TC-20 + 3 missing cases (TC-21..TC-23)
+│   ├── part-b-results-template.md  # Part B: Sandbox execution table template
+│   ├── part-c-bug-report-template.md # Part C: Bug report + 50-word release decision template
+│   ├── part-d-ai-usage.md          # Part D: Real AI-assisted testing example + human check
+│   ├── part-e-video-plan.md        # Part E: ≤3-minute live demo checklist
+│   └── submission-checklist.md     # Final pre-submission checks
+└── results/                        # Auto-generated JSON, CSV, and Markdown drafts per run
+```
+
+---
+
+## Quick Start
+
+### 1. Prerequisites
+- Python **3.10+**
 - Internet access to `https://vigil-sandbox.vigil-qa-sandbox.workers.dev`
 - Your personal sandbox key
 
-## Setup (macOS / Windows)
-
+### 2. Install & Configure
 ```bash
-python -m venv .venv
-# macOS/Linux:
-source .venv/bin/activate
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-
+python3 -m venv .venv
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp .env.example .env  # Windows: copy .env.example .env
+cp .env.example .env            # Windows: copy .env.example .env
 ```
+Open `.env` and replace `PASTE_YOUR_PERSONAL_KEY_HERE` with your personal `VIGIL_CANDIDATE_KEY`.
 
-Open `.env` and set `VIGIL_CANDIDATE_KEY` to your personal key. Do not commit `.env`, share it, or include the key in screenshots/video/AI prompts.
-
-## Run
-
-List available scenarios:
-
+### 3. Run Scenarios
+List all available scenarios:
 ```bash
-python -m src.runner --list
+python3 -m src.runner --list
 ```
 
-Run the six selected scenarios (each scenario resets the sandbox before execution):
-
+Run the **6 core scenarios** (`TC03`, `TC04`, `TC05`, `TC06`, `TC08`, `TC13`):
 ```bash
 python3 -m src.runner --suite core
 ```
 
-Or run all 22 automatable scenarios (TC-01–TC-16, TC-18–TC-23):
-
+Run **all 22 automatable scenarios** (`TC01–TC16`, `TC18–TC23`):
 ```bash
 python3 -m src.runner --suite all
 ```
 
-Run one scenario:
-
+Run a **single scenario** (e.g., `TC06`):
 ```bash
-python3 -m src.runner --case TC03
+python3 -m src.runner --case TC06
 ```
 
-Run offline unit tests for the harness:
-
+Run **offline unit tests** (no sandbox key needed):
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Results are written to `results/` as JSON, CSV, and ready-to-paste Markdown drafts (`part-b-table-*.md` and `part-c-draft-*.md`). Logs redact authorization and token fields. Do not publish raw, unredacted response data.
+> **Note:** Each scenario calls `POST /sandbox/reset` before running because `X-Sim-Time` cannot move backwards.
 
-**Caution:** `--suite core` resets the sandbox between scenarios. This is expected by the sandbox guide because simulated time cannot move backwards. Do not run against any system other than the assignment sandbox.
+---
 
-## Included test suite
+## Generated Output & Evidence
 
-The runner includes reproducible scenarios for:
+Every run writes four timestamped files into `results/` with secrets (`X-Candidate-Key`, `Authorization`, `session_token`, `rejoin_token`) automatically redacted:
 
-- TC03 corrected: join at the exclusive upper boundary (10:15 IST) is rejected.
-- TC04 corrected: FIXED_END remains 11:00 IST for a 10:12 join.
-- TC05 corrected: identical idempotent retry returns 200 with the same attempt ID.
-- TC06 corrected: disconnect/rejoin window is measured from the DISCONNECTED mark, not the last heartbeat.
-- TC08 corrected: disconnect does not pause the exam clock or move `ends_at`.
-- TC13 corrected: device mismatch leaves state and rejoin count unchanged.
+| File | Purpose |
+|---|---|
+| `results/run-<timestamp>.json` | Full redacted request/response log for every step |
+| `results/run-<timestamp>.csv` | Summary table of status codes, expected vs. actual, and `PASS`/`FAIL`/`BLOCKED`/`UNCLEAR` |
+| `results/part-b-table-<timestamp>.md` | Ready-to-paste **Part B** Markdown table matching the PDF format |
+| `results/part-c-draft-<timestamp>.md` | Pre-populated **Part C** bug report drafts for any `FAIL` cases |
 
-The suite is intentionally conservative. A scenario is marked `BLOCKED` if setup/API behaviour prevents a reliable test. A response is not labelled PASS unless the assertion succeeds.
+---
 
-## Submission pack
+## Implemented Test Scenarios
 
-- `docs/part-a-review.md`: review of all 20 AI-written cases and three proposed missing cases.
-- `docs/part-b-results-template.md`: execution table to complete from actual output.
-- `docs/part-c-bug-report-template.md`: evidence-based bug report template.
-- `docs/part-d-ai-usage.md`: honest AI-use example and verification record.
-- `docs/part-e-video-plan.md`: under-three-minute walkthrough plan.
-- `docs/submission-checklist.md`: final checks.
+| Suite | Cases | What is tested |
+|---|---|---|
+| **Core (`--suite core`)** | `TC03`, `TC04`, `TC05`, `TC06`, `TC08`, `TC13` | Exclusive join upper boundary (`10:15` → `403`), `FIXED_END` policy, idempotent join retry (`200`), rejoin window measured from `DISCONNECTED` mark, exam clock not paused during disconnect, device mismatch leaves state/count unchanged |
+| **Extended (`--suite all`)** | `TC01`, `TC02`, `TC07`, `TC09–TC12`, `TC14–TC16`, `TC18–TC23` | Standard 4.2.0 rejoin, macOS duplicate check, 4.1.3 timing (`45s`/`120s`), rotated token reuse (`401`), 10s replay-safe window (`200`), proctor force-reconnect limit exemption, quick resume before disconnect, 40s outage heartbeat (`409 RESUME_REQUIRED`), expired session token on rejoin, `ends_at` precedence over open window, proctor unlock, exact 30.000s boundary (`UNCLEAR`), delayed device-change approval, stale/duplicate heartbeat `seq`, exact 300s window boundary, exact `ends_at` boundary |
+| **Manual / Weak** | `TC17` | Marked `WEAK` in Part A (vague "slow network" / "gracefully"); reports `BLOCKED` if invoked directly |
 
-## Sandbox protocol implemented
+---
 
-Every request includes `X-Candidate-Key` and `X-Sim-Time`. Authenticated API calls also include `Authorization: Bearer ...` and `X-Client-Version`. Join/rejoin calls include `X-Device-Id`; join includes a UUID v4 `Idempotency-Key`.
+## How the Sandbox Protocol Works
 
-The sandbox simulates time. IST values in the PDF are converted to UTC (`IST = UTC+05:30`). The sandbox clock cannot move backwards; reset starts a fresh scenario.
-# Vigil-QA-Testing
+- **Simulated Clock (`X-Sim-Time`):** All timestamps in the PDF are **IST (`UTC+05:30`)** and converted to **UTC ISO 8601 (`...Z`)** in requests (e.g., `10:00:00 IST` → `2027-01-20T04:30:00Z`).
+- **Required Headers:** Every request sends `X-Candidate-Key` and `X-Sim-Time`. `/v2/` endpoints send `Authorization: Bearer ...` and `X-Client-Version`. Join/rejoin send `X-Device-Id`; join sends a UUID v4 `Idempotency-Key`.
+- **Simulated Client:** After join or rejoin, the sandbox auto-sends heartbeats on schedule until `POST /sandbox/attempts/{id}/network-down` is called.
+
+---
+
+## Submission Deliverables Map
+
+| Assignment Part | File in Repo | What to do before submitting |
+|---|---|---|
+| **Part A** (Review table + 3 missing cases) | [`docs/part-a-review.md`](docs/part-a-review.md) | Review complete; include directly in your Google Doc / PDF |
+| **Part B** (≥ 6 sandbox results) | [`docs/part-b-results-template.md`](docs/part-b-results-template.md) | Run `--suite core` or `--suite all` and paste from `results/part-b-table-*.md` |
+| **Part C** (Bug reports + ≤50-word release decision) | [`docs/part-c-bug-report-template.md`](docs/part-c-bug-report-template.md) | Fill from `results/part-c-draft-*.md` (or highest-risk passing test if 0 bugs) |
+| **Part D** (Real AI usage example) | [`docs/part-d-ai-usage.md`](docs/part-d-ai-usage.md) | Ensure prompt & answer match your actual AI session verbatim |
+| **Part E** (≤ 3-minute screen-share video) | [`docs/part-e-video-plan.md`](docs/part-e-video-plan.md) | Record live demo (keys/tokens hidden), upload unlisted, paste link in form |
+| **Final Check** | [`docs/submission-checklist.md`](docs/submission-checklist.md) | Verify no secret leakage, attach resume PDF, submit Google Form |
