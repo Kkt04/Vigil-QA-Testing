@@ -43,6 +43,7 @@ T = {
     "102532": "2027-01-20T04:55:32Z",
     "1026": "2027-01-20T04:56:00Z",
     "1028": "2027-01-20T04:58:00Z",
+    "1029": "2027-01-20T04:59:00Z",
     "1030": "2027-01-20T05:00:00Z",
     "103030ms": "2027-01-20T05:00:30.000Z",
     "1031": "2027-01-20T05:01:00Z",
@@ -181,7 +182,7 @@ def scenario(case: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         if err or not c or not join_data:
             return err or record(case, 0, {}, "", "BLOCKED"), rows
         aid, token = join_data["attempt_id"], join_data["rejoin_token"]
-        _step(c, rows, "POST", f"/sandbox/attempts/{aid}/network-down", sim_time=T["1025"])
+        _step(c, rows, "POST", f"/sandbox/attempts/{aid}/network-down", sim_time=T["1029"])
         s, d = _step(
             c, rows, "POST", f"/v2/attempts/{aid}/rejoin",
             body={"rejoin_token": token, "device": DEFAULT_DEVICE},
@@ -430,9 +431,11 @@ def scenario(case: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
             body={"rejoin_token": tok2, "device": {"os": "windows", "fingerprint": "b2c3d4e5"}},
             sim_time=T["1026"], device=True, device_id="laptop-B",
         )
-        ok = s == 200 and isinstance(d, dict) and d.get("state") == "ACTIVE" and d.get("rejoin_count") == 2
-        exp = "200 ACTIVE; rejoin_count 2; approved device change used on subsequent laptop-B rejoin"
-        return record(case, s, d, exp, "PASS" if ok else "FAIL"), rows
+        exp = "UNCLEAR in spec (2.4): does not define whether a rejoin from original X-Device-Id consumes the one-time approval"
+        return record(
+            case, s, d, exp, "UNCLEAR",
+            "Spec 2.4 says 'Lets the next rejoin come from a different X-Device-Id. Applies once.' without defining original-device consumption.",
+        ), rows
 
     if case == "TC21":
         _step(c, rows, "POST", f"/sandbox/attempts/{aid}/network-down", sim_time=T["1020"])

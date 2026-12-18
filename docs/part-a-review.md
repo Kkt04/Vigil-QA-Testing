@@ -23,7 +23,7 @@
 | TC-17 | WEAK | 2.3.6 | “Slow network”, “a few times”, “gracefully” and “no data is lost” are not measurable. The steps do not specify outage duration, event sequence, expected overlay timing, disabled inputs, retry cadence, or saved-answer checks. | Rewrite with a defined outage timeline and assert overlay within 5 seconds, all answer inputs disabled while shown, automatic rejoin attempts every 10 seconds, Retry now availability, and server-saved answer preservation where observable. |
 | TC-18 | OK | 2.4, 2.5.3 c | | |
 | TC-19 | UNCLEAR | 2.3.2–2.3.3 | The spec says DISCONNECTED is marked when no accepted heartbeat has been received “for the disconnect threshold”, but does not define event ordering for a heartbeat received at the exact same instant as the threshold. | Ask the team: “At exactly threshold time, does an arriving higher-sequence heartbeat get accepted before the disconnect transition, or does DISCONNECTED take precedence?” Do not assert either outcome until clarified. |
-| TC-20 | OK | 2.4, 2.5.3 d | | |
+| TC-20 | UNCLEAR | 2.4, 2.5.3 d | Spec 2.4 says “Lets the next rejoin come from a different X-Device-Id. Applies once,” but does not define whether a rejoin from the original device consumes/clears the pending approval or preserves it until a different device rejoins. | Ask the team: “If a proctor approves a device change and the candidate's next rejoin uses the original X-Device-Id, does that consume the one-time approval or does it stay active for a later different-device rejoin?” Do not assert either outcome until clarified. |
 
 ## Up to three missing test cases (priority order)
 
